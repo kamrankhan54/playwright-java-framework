@@ -1,0 +1,25 @@
+name: Java Playwright CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Playwright browsers
+        run: mvn -q -Dexec.args="com.microsoft.playwright.CLI install" -Dexec.classpathScope=test -Dexec.mainClass="com.microsoft.playwright.CLI" org.codehaus.mojo:exec-maven-plugin:3.5.0:java
+
+      - name: Run tests
+        env:
+          DOMTREE_USER: ${{ secrets.DOMTREE_USER }}
+          DOMTREE_PASS: ${{ secrets.DOMTREE_PASS }}
+          DOMTREE_API_BASE: ${{ secrets.DOMTREE_API_BASE }}
+        run: mvn test
